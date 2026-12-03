@@ -1,0 +1,47 @@
+{
+ "app": "assets_addon",
+ "charts": [],
+ "content": "[{\"id\": \"header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Assets add-on</span>\", \"col\": 12}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Asset Card\", \"col\": 4}}]",
+ "creation": "2026-12-03 11:05:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "archive",
+ "idx": 0,
+ "is_hidden": 1,
+ "label": "Assets add-on",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Asset Card",
+   "link_count": 0,
+   "link_to": "Asset Card",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-03 11:05:00.000000",
+ "modified_by": "Administrator",
+ "module": "Assets add-on",
+ "name": "Assets add-on",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 21.0,
+ "shortcuts": [
+  {
+   "doc_view": "",
+   "label": "Asset Card",
+   "link_to": "Asset Card",
+   "type": "Report"
+  }
+ ],
+ "title": "Assets add-on"
+}

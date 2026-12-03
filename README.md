@@ -1,33 +1,44 @@
-### Assets add-on
+# Assets add-on
 
-Asset card and monthly depreciation report for ERPNext Assets
+امتداد لـ [ERPNext](https://github.com/frappe/erpnext) يضيف **تقرير بطاقة أصل** (جدول إهلاك شهري + ملخص) مع زر من نموذج **Asset**، ويُربط تلقائياً بمساحة عمل **Assets**.
 
-### Installation
+## المتطلبات
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+- Frappe / ERPNext (فرع متوافق مع موقعك)
+- تطبيق **erpnext** مثبت ومفعّل
+
+## التثبيت
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch N
-bench install-app assets_addon
+bench get-app https://github.com/<your-user>/assets_addon.git --branch main
+bench --site <your-site> install-app assets_addon
+bench migrate
 ```
 
-### Contributing
+بعد التثبيت يظهر التقرير تحت **Assets → Asset Reports** (وقائمة التقارير في الشريط الجانبي)، وزر **Asset Card** على مستند الأصل المُقدَّم.
 
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
+## بيانات تجريبية (اختياري)
+
+```bash
+bench --site <your-site> execute assets_addon.setup.seed_demo_assets.seed
+```
+
+ينشئ 5 أصول متنوعة بإهلاك شهري لشركة **Aljedar** (يمكن تعديل السكربت لشركتك).
+
+## الاختبارات
+
+```bash
+bench --site <your-site> run-tests --app assets_addon
+```
+
+## المساهمة
 
 ```bash
 cd apps/assets_addon
 pre-commit install
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+## الترخيص
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### License
-
-mit
+MIT

@@ -1,0 +1,15 @@
+{
+ "app": "assets_addon",
+ "creation": "2026-12-03 12:00:00",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [],
+ "modified": "2026-12-03 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Assets add-on",
+ "mount_on": "erpnext",
+ "name": "assets_addon",
+ "owner": "Administrator",
+ "standard": 1
+}

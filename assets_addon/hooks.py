@@ -1,14 +1,14 @@
 app_name = "assets_addon"
 app_title = "Assets add-on"
 app_publisher = "erp16"
-app_description = "Asset card and monthly depreciation report for ERPNext Assets"
+app_description = "بطاقة أصل وتقرير إهلاك شهري — امتداد لموديول Assets في ERPNext"
 app_email = "a.elgharyani@gmail.com"
 app_license = "mit"
 
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -52,7 +52,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Asset": "public/js/asset.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -96,7 +96,8 @@ app_license = "mit"
 # ------------
 
 # before_install = "assets_addon.install.before_install"
-# after_install = "assets_addon.install.after_install"
+after_install = "assets_addon.install.after_install"
+after_migrate = "assets_addon.install.after_migrate"
 
 # Uninstallation
 # ------------
