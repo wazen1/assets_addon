@@ -11,7 +11,7 @@
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/<your-user>/assets_addon.git --branch main
+bench get-app https://github.com/wazen1/assets_addon.git --branch N
 bench --site <your-site> install-app assets_addon
 bench migrate
 ```
