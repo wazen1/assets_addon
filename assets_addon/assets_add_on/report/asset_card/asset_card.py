@@ -50,7 +50,7 @@ def get_columns():
 			"fieldtype": "Currency",
 			"width": 190,
 		},
-		{"label": _("Book Value"), "fieldname": "book_value", "fieldtype": "Currency", "width": 140},
+		{"label": _("Book Value"), "fieldname": "book_value", "fieldtype": "Currency", "width": 170},
 		{"label": _("Status"), "fieldname": "period_status", "fieldtype": "Data", "width": 130},
 		{
 			"label": _("Journal Entry"),
@@ -64,8 +64,8 @@ def get_columns():
 
 def get_report_summary(asset, as_on):
 	currency = frappe.get_cached_value("Company", asset.company, "default_currency")
-	status = _(get_depreciation_status(asset, as_on=as_on) or "")
-	return [
+	status_key = get_depreciation_status(asset, as_on=as_on) or ""
+	summary = [
 		{
 			"label": _("Monthly Depreciation"),
 			"value": get_monthly_depreciation_amount(asset),
@@ -83,57 +83,119 @@ def get_report_summary(asset, as_on):
 			"datatype": "Currency",
 			"currency": currency,
 		},
-		{"label": _("Depreciation Status"), "value": status, "datatype": "Data"},
+		{"label": _("Depreciation Status"), "value": _(status_key), "datatype": "Data"},
 	]
+	indicator = {"Depreciating": "Blue", "Cancelled": "Red"}.get(status_key)
+	if indicator:
+		summary[-1]["indicator"] = indicator
+	return summary
+
+
+STATUS_CLASS = {
+	"Depreciating": "ac-status--live",
+	"Not Started": "ac-status--wait",
+	"Work In Progress": "ac-status--wait",
+	"Fully Depreciated": "ac-status--done",
+	"Sold": "ac-status--done",
+	"Scrapped": "ac-status--done",
+	"Cancelled": "ac-status--stop",
+	"Not Depreciated": "ac-status--muted",
+	"Draft": "ac-status--muted",
+}
 
 
 def get_card_message(asset, as_on):
 	currency = frappe.get_cached_value("Company", asset.company, "default_currency")
 	item_group = frappe.db.get_value("Item", asset.item_code, "item_group") if asset.item_code else None
 	branch = frappe.db.get_value("Location", asset.location, "parent_location") if asset.location else None
+	status_key = get_depreciation_status(asset, as_on=as_on) or ""
 
 	def money(amount):
 		return fmt_money(flt(amount), currency=currency)
 
-	pairs = [
-		(_("Asset"), asset.name),
-		(_("Asset Name"), asset.asset_name),
-		(_("Asset Category"), asset.asset_category),
-		(_("Parent Item Group"), item_group),
-		(_("Location"), asset.location),
-		(_("Branch / Building"), branch),
-		(_("Purchase Invoice"), asset.purchase_invoice),
-		(_("Purchase Date"), formatdate(asset.purchase_date)),
-		(_("Available for Use Date"), formatdate(asset.available_for_use_date)),
-		(_("Asset End Date"), formatdate(get_expected_end_date(asset))),
-		(_("Net Purchase Amount"), money(asset.net_purchase_amount)),
-		(_("Salvage Value"), money(get_salvage_value(asset))),
-		(_("Annual Depreciation Rate"), f"{flt(get_annual_depreciation_rate(asset), 2)}%"),
-		(_("Useful Life (Months)"), get_useful_life_months(asset)),
-		(_("Remaining Months"), get_remaining_months(asset, as_on=as_on)),
-		(_("Monthly Depreciation"), money(get_monthly_depreciation_amount(asset))),
-		(_("Total Accumulated Depreciation"), money(get_accumulated_depreciation(asset))),
-		(_("Current Book Value"), money(get_book_value(asset))),
-		(_("Depreciation Status"), _(get_depreciation_status(asset, as_on=as_on) or "")),
+	def shown_date(value):
+		return formatdate(value) if value else None
+
+	meta = [
+		asset.name,
+		asset.asset_category,
+		asset.location,
+		branch,
+	]
+	groups = [
+		(
+			_("Purchase"),
+			[
+				(_("Parent Item Group"), item_group),
+				(_("Purchase Invoice"), asset.purchase_invoice),
+				(_("Purchase Date"), shown_date(asset.purchase_date)),
+				(_("Net Purchase Amount"), money(asset.net_purchase_amount)),
+				(_("Salvage Value"), money(get_salvage_value(asset))),
+			],
+		),
+		(
+			_("Useful Life"),
+			[
+				(_("Available for Use Date"), shown_date(asset.available_for_use_date)),
+				(_("Asset End Date"), shown_date(get_expected_end_date(asset))),
+				(_("Useful Life (Months)"), get_useful_life_months(asset)),
+				(_("Remaining Months"), get_remaining_months(asset, as_on=as_on)),
+			],
+		),
+		(
+			_("Depreciation"),
+			[
+				(_("Annual Depreciation Rate"), f"{flt(get_annual_depreciation_rate(asset), 2)}%"),
+				(_("Monthly Depreciation"), money(get_monthly_depreciation_amount(asset))),
+				(_("Total Accumulated Depreciation"), money(get_accumulated_depreciation(asset))),
+				(_("Current Book Value"), money(get_book_value(asset))),
+			],
+		),
 	]
 
-	cells = []
-	for i in range(0, len(pairs), 2):
-		left_label, left_value = pairs[i]
-		right = pairs[i + 1] if i + 1 < len(pairs) else ("", "")
-		cells.append(
-			"<tr>"
-			f"<td class='text-muted'>{escape_html(str(left_label))}</td>"
-			f"<td><strong>{escape_html(str(left_value or '—'))}</strong></td>"
-			f"<td class='text-muted'>{escape_html(str(right[0]))}</td>"
-			f"<td><strong>{escape_html(str(right[1] or '—'))}</strong></td>"
-			"</tr>"
-		)
+	return _render_card(
+		title=asset.asset_name or asset.name,
+		kicker=_("Asset Card"),
+		meta=meta,
+		status=_(status_key) if status_key else "",
+		status_class=STATUS_CLASS.get(status_key, "ac-status--muted"),
+		groups=groups,
+	)
 
-	title = escape_html(_("Asset Card"))
+
+def _render_card(title, kicker, meta, status, status_class, groups):
+	meta_items = "".join(
+		f"<li>{escape_html(str(item))}</li>" for item in meta if item not in (None, "")
+	)
+	group_html = "".join(_render_group(label, rows) for label, rows in groups)
+	status_html = ""
+	if status:
+		status_html = f"<p class='ac-status {status_class}'>{escape_html(str(status))}</p>"
+
 	return (
-		f"<h4 style='margin: 0 0 12px 0'>{title}</h4>"
-		"<table class='table table-bordered' style='margin-bottom: 0'>"
-		+ "".join(cells)
-		+ "</table>"
+		"<article class='ac-card'>"
+		"<header class='ac-head'>"
+		"<div class='ac-identity'>"
+		f"<p class='ac-kicker'>{escape_html(str(kicker))}</p>"
+		f"<h2 class='ac-title'>{escape_html(str(title or '—'))}</h2>"
+		f"<ul class='ac-meta'>{meta_items}</ul>"
+		"</div>"
+		f"{status_html}"
+		"</header>"
+		f"<div class='ac-groups'>{group_html}</div>"
+		"</article>"
+	)
+
+
+def _render_group(label, rows):
+	body = "".join(
+		f"<dt>{escape_html(str(row_label))}</dt>"
+		f"<dd>{escape_html(str(value if value not in (None, '') else '—'))}</dd>"
+		for row_label, value in rows
+	)
+	return (
+		"<section class='ac-group'>"
+		f"<h3>{escape_html(str(label))}</h3>"
+		f"<dl>{body}</dl>"
+		"</section>"
 	)

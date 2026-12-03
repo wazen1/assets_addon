@@ -20,13 +20,29 @@ frappe.query_reports["Asset Card"] = {
 	],
 	formatter: function (value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
-		if (column.fieldname === "period_status" && data) {
-			if (data.period_status === "Past") {
-				value = `<span class="text-muted">${value}</span>`;
-			} else if (data.period_status === "Current Month") {
-				value = `<span style="font-weight: 600; color: var(--blue-600)">${value}</span>`;
-			}
+		if (!data || column.fieldname !== "period_status") {
+			return value;
 		}
-		return value;
+		const tone = {
+			Past: "past",
+			"Current Month": "now",
+		}[data.period_status];
+		const label = __(data.period_status);
+		if (!tone) {
+			return label;
+		}
+		return `<span class="ac-pill ac-pill--${tone}">${label}</span>`;
+	},
+
+	onload(report) {
+		report.page.main.addClass("asset-card-report");
+		const href = "/assets/assets_addon/css/asset_card.css";
+		if (!document.querySelector(`link[data-asset-card]`)) {
+			const link = document.createElement("link");
+			link.rel = "stylesheet";
+			link.href = href;
+			link.dataset.assetCard = "1";
+			document.head.appendChild(link);
+		}
 	},
 };
